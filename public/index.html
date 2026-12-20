@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install the inaltoasinistra fork of CrossPoint Reader on an Xteink X3, X4 or X4 Pro.">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Install CrossPoint · inaltoasinistra</title>
+  <link rel="icon" href="book.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="./"><img src="book.svg" width="32" height="32" alt="">CrossPoint</a>
+      <a href="https://github.com/inaltoasinistra/crosspoint-reader/releases">Releases ↗</a>
+      <a href="#help">Help</a>
+    </nav>
+  </header>
+  <main>
+    <div class="eyebrow">inaltoasinistra’s fork</div>
+    <h1>Install CrossPoint</h1>
+    <p class="lead">Choose your Xteink reader and install this community build over USB.
+      For official firmware, use the <a href="https://crosspointreader.com/install">upstream installer</a>.</p>
+    <p class="warning" id="unsupported" hidden>Open this page in Chrome or Edge on a computer to use USB.
+      You can still download the firmware for an SD card update.</p>
+    <noscript>Enable JavaScript to load releases and connect to your reader.</noscript>
+    <fieldset id="choices">
+      <h2 id="reader"><span>1</span>Choose your device</h2>
+      <div class="devices" role="radiogroup" aria-labelledby="reader">
+        <label>
+          <input type="radio" name="model" value="X3">
+          <svg viewBox="0 0 80 96" aria-hidden="true">
+            <rect x="15" y="13" width="50" height="73" rx="6"/>
+            <rect class="paper" x="19" y="18" width="42" height="57" rx="2"/>
+            <path d="M22 80h6m4 0h6m5 0h6m4 0h6"/><path class="text" d="M26 31h15m-15 7h28m-28 5h28m-28 5h21"/>
+          </svg>
+          X3
+        </label>
+        <label>
+          <input type="radio" name="model" value="X4">
+          <svg viewBox="0 0 80 96" aria-hidden="true">
+            <rect x="11" y="2" width="58" height="84" rx="5"/>
+            <rect class="paper" x="15" y="7" width="50" height="66" rx="1"/>
+            <path d="M19 79h7m5 0h7m5 0h7m5 0h7"/><path class="text" d="M23 22h17m-17 8h34m-34 5h34m-34 5h26"/>
+          </svg>
+          X4
+        </label>
+        <label>
+          <input type="radio" name="model" value="X4 Pro">
+          <svg viewBox="0 0 80 96" aria-hidden="true">
+            <rect x="11" y="2" width="58" height="84" rx="7"/>
+            <rect class="paper" x="15" y="7" width="50" height="68" rx="3"/>
+            <path d="M34 80h12"/><path class="text" d="M23 22h17m-17 8h34m-34 5h34m-34 5h26"/>
+          </svg>
+          X4 Pro
+        </label>
+      </div>
+      <h2><span>2</span><label for="release">Choose a release</label></h2>
+      <select id="release" disabled><option>Loading releases…</option></select>
+      <div id="features"></div>
+      <p class="warning" id="known" hidden>Revision 1 has a Controls Lock bug: tapping Menu while holding Down
+        can unlock the reader. Choose revision 2 or later for the fix.</p>
+      <div class="links">
+        <a id="notes" hidden>Release notes ↗</a>
+        <a id="download" hidden download>Download for SD card ↓</a>
+        <a id="sums" hidden>SHA256SUMS</a>
+      </div>
+    </fieldset>
+    <section>
+      <h2><span>3</span>Connect and install</h2>
+      <p>Back up your files, charge the reader and connect it with a USB data cable.
+        Wake it and close any other apps using its serial port.</p>
+      <p><strong>USB-locked reader?</strong> Do not install this fork on a USB-locked device.
+        <a href="#locked">Check compatibility</a> first.</p>
+      <button id="install" disabled>Choose your device first</button>
+      <progress hidden max="100" id="progress" aria-label="Installation progress"></progress>
+      <p id="status" role="status"></p>
+    </section>
+    <section id="help">
+      <h2>Installation help</h2>
+      <details id="locked">
+        <summary>USB locks and supported devices</summary>
+        <p>Only use an unlocked Xteink X3, X4 or X4 Pro. The upstream unlock tool does not officially
+          support this fork. Using it on a locked unit risks permanently losing USB recovery.
+          Read the
+          <a href="https://github.com/inaltoasinistra/crosspoint-reader/blob/master/README.upstream.md#usb-locked-devices-xteink-unlocker">upstream warning</a>.</p>
+      </details>
+      <details>
+        <summary>My reader isn’t listed or the install stopped</summary>
+        <p>Try a different USB data cable and port. Close serial monitors and other installer tabs.
+          If the connection drops, reconnect the reader, restart it and check the version in Settings.
+          If it won’t boot, follow the <a href="https://crosspointreader.com/debug">official recovery tools</a>.
+          Never force a different model or partition layout.</p>
+      </details>
+      <details>
+        <summary>Can I update from an SD card?</summary>
+        <p>In CrossPoint, copy the matching download to the card and choose Settings → System →
+          SD Card Firmware Update. Wi-Fi updates install official firmware and replace this fork.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/inaltoasinistra/crosspoint-reader">Firmware ↗</a>
+    <a href="https://github.com/inaltoasinistra/crosspoint-installer">Installer source ↗</a>
+    <a href="licenses.txt">Licenses</a>
+  </footer>
+  <dialog aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Confirm installation</h2>
+    <p id="summary"></p>
+    <p class="warning">Experimental: this web installer has not yet been tested on a physical reader.
+      If you already use CrossPoint, you can update from an SD card instead.</p>
+    <p>Confirm this is your unlocked Xteink reader. Other devices can share the same USB chip.
+      Selecting the serial port starts installation. Keep the cable connected and this tab open.</p>
+    <button id="connect">Select USB port and install</button>
+    <button id="cancel">Cancel</button>
+  </dialog>
+</body>
+</html>
