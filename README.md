@@ -4,7 +4,6 @@
 [inaltoasinistra firmware fork](https://github.com/inaltoasinistra/crosspoint-reader/releases).
 Use Chrome or Edge on a computer with an unlocked Xteink X3, X4 or X4 Pro.
 
-The browser installer is experimental. The USB procedure still needs physical testing.
 Never use it with a USB-locked reader. Back up your files first.
 
 ## Publishing
