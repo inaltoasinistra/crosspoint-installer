@@ -12,7 +12,10 @@ GitHub Pages builds on `master` pushes, manual dispatch and a six-hour schedule.
 After a firmware release, run `gh workflow run pages.yml -R inaltoasinistra/crosspoint-installer --ref master`.
 No firmware build or token shared across repositories is needed.
 
-The build takes up to 12 stable feature-tagged releases from the most recent 30 entries and puts GitHub's
+Numbered releases use tags such as `2.1.0-2` and filenames such as `crosspoint-2.1.0-r2-x3-x4.bin`.
+The matching version in Settings → About is `2.1.0/2`.
+The installer also supports historical feature-coded tags.
+The build takes up to 12 stable releases from the most recent 30 entries and puts GitHub's
 Latest first. It requires the two application binaries and `SHA256SUMS`, checks GitHub's SHA-256 digests,
 the release checksums, image headers, embedded versions and image hashes, then serves those files on Pages.
 If verification fails, the previous deployment stays live. Older versions remain on the firmware release page.

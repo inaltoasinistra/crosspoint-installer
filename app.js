@@ -75,7 +75,7 @@ async function flash({ model, entry, asset }) {
       await transport.disconnect();
     }
   }
-  progress(`Firmware verified. Check ${entry.tag} in Settings after restart`, 100);
+  progress(`Firmware verified. Check ${asset.version} in Settings after restart`, 100);
 }
 
 byId('unsupported').hidden = serial;

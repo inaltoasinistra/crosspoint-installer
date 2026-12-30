@@ -72,7 +72,9 @@ test('reject corrupt, pending, ambiguous and unknown layouts', () => {
   assert.throws(() => planUpdate('X3', table(), new Uint8Array(8192).fill(255)));
 });
 
-test('only versioned production tags with unique, sorted feature codes', () => {
+test('numbered releases and historical production tags', () => {
+  for (const tag of ['2.1.0-0', '2.1.0-2', '2.1.0-12']) assert.deepEqual(parseTag(tag), ['cl', 'dg', 'gc']);
+  for (const tag of ['2.1.0-02', '2.1.0/2', '2.1.0-2/dev', '2.1.0/../2']) assert.equal(parseTag(tag), null);
   assert.deepEqual(parseTag('v2.0.0-cl-dg-gc.2'), ['cl', 'dg', 'gc']);
   for (const tag of ['v2.0.0', 'v2.0.0-st.1', 'v2.0.0-gc-cl.2', 'v2.0.0-cl-cl.2', '../bad']) {
     assert.equal(parseTag(tag), null);
@@ -80,7 +82,7 @@ test('only versioned production tags with unique, sorted feature codes', () => {
 });
 
 test('prefer GitHub Latest and exclude drafts, prereleases and development builds', () => {
-  const latest = { tag_name: 'v2.0.0-cl.2' };
+  const latest = { tag_name: '2.1.0-2' };
   const old = { tag_name: 'v2.0.0-cl.1' };
   const releases = [old, { ...old, draft: true }, { ...old, prerelease: true }, { tag_name: 'v2.0.0-st.1' }, latest];
   assert.deepEqual(selectReleases(releases, latest.tag_name), [latest, old]);
@@ -88,13 +90,13 @@ test('prefer GitHub Latest and exclude drafts, prereleases and development build
 });
 
 const version = '2.0.0-cl.1';
-async function fixture() {
+async function fixture(embeddedVersion = version) {
   const image = new Uint8Array(4096);
   image[0] = 0xe9;
   image[12] = 5;
   image[23] = 1;
   image.set([0x32, 0x54, 0xcd, 0xab], 32);
-  image.set(new TextEncoder().encode(version), 128);
+  image.set(new TextEncoder().encode(embeddedVersion), 128);
   image.set(new Uint8Array(await crypto.subtle.digest('SHA-256', image.slice(0, -32))), image.length - 32);
   const asset = { version, sha256: await sha256(image), size: image.length };
   const writes = [];
@@ -124,12 +126,12 @@ test('validate the release, board and embedded digest', async () => {
   await assert.rejects(validateImage(image, { ...asset, sha256: await sha256(image) }, 'X3'));
 });
 
-test('require both GitHub asset digests and the published checksum list', async () => {
-  const { image } = await fixture();
+async function checkRelease(tag, embedded, basename) {
+  const { image } = await fixture(embedded);
   const pro = image.slice();
   pro[12] = 9;
   pro.set(new Uint8Array(await crypto.subtle.digest('SHA-256', pro.slice(0, -32))), pro.length - 32);
-  const files = new Map([[`crosspoint-${version}-x3-x4.bin`, image], [`crosspoint-${version}-x4pro.bin`, pro]]);
+  const files = new Map([[`crosspoint-${basename}-x3-x4.bin`, image], [`crosspoint-${basename}-x4pro.bin`, pro]]);
   let sums = '';
   for (const [name, data] of files) sums += `${await sha256(data)}  ${name}\n`;
   files.set('SHA256SUMS', new TextEncoder().encode(sums));
@@ -137,13 +139,17 @@ test('require both GitHub asset digests and the published checksum list', async 
   for (const [name, data] of files) {
     assets.push({ name, state: 'uploaded', size: data.length, digest: `sha256:${await sha256(data)}` });
   }
-  const inspect = () => inspectRelease({ tag_name: `v${version}`, assets }, name => files.get(name));
+  const inspect = () => inspectRelease({ tag_name: tag, assets }, name => files.get(name));
+  assert.equal((await inspect()).images['x3-x4'].version, embedded);
   assert.equal((await inspect()).images.x4pro.sha256, await sha256(pro));
   files.get('SHA256SUMS')[0] ^= 1;
   await assert.rejects(inspect(), /Invalid GitHub asset/);
   assets[2].digest = `sha256:${await sha256(files.get('SHA256SUMS'))}`;
   await assert.rejects(inspect(), /checksum/);
-});
+}
+
+test('verify historical release assets', () => checkRelease(`v${version}`, version, version));
+test('verify numbered release assets', () => checkRelease('2.1.0-2', '2.1.0/2', '2.1.0-r2'));
 
 test('verify app before activating; stop on incompatible hardware or a failed write', async () => {
   const { image, asset, loader, writes } = await fixture();

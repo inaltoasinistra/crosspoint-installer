@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { build } from 'esbuild';
 
-import { inspectRelease, selectReleases } from './catalog.js';
+import { imageName, inspectRelease, selectReleases } from './catalog.js';
 
 const repo = 'inaltoasinistra/crosspoint-reader';
 const api = path => JSON.parse(execFileSync('gh', ['api', `repos/${repo}/${path}`], { maxBuffer: 8_000_000 }));
@@ -28,7 +28,7 @@ for (const release of releases) {
   const tag = release.tag_name;
   const directory = join('dist', tag);
   await mkdir(directory);
-  const patterns = ['SHA256SUMS', ...['x3-x4', 'x4pro'].map(board => `crosspoint-${tag.slice(1)}-${board}.bin`)];
+  const patterns = ['SHA256SUMS', ...['x3-x4', 'x4pro'].map(board => imageName(tag, board))];
   execFileSync('gh', ['release', 'download', tag, '--repo', repo, '--dir', directory,
     ...patterns.flatMap(name => ['--pattern', name])], { stdio: 'inherit' });
   catalog.push(await inspectRelease(release, name => readFile(join(directory, name))));

@@ -7,8 +7,15 @@ export function selectReleases(releases, latest) {
   return [first, ...stable.filter(r => r !== first)].slice(0, 12);
 }
 
+export function imageName(tag, board) {
+  const version = tag.startsWith('v') ? tag.slice(1) : tag.replace('-', '-r');
+  return `crosspoint-${version}-${board}.bin`;
+}
+
 export async function inspectRelease(release, read) {
-  const version = release.tag_name.slice(1);
+  // Numbered releases embed the branch revision separator in Settings → About.
+  const tag = release.tag_name;
+  const version = tag.startsWith('v') ? tag.slice(1) : tag.replace('-', '/');
   const images = {};
   async function checkedFile(name) {
     const asset = release.assets.find(a => a.name === name);
@@ -20,7 +27,7 @@ export async function inspectRelease(release, read) {
   const text = new TextDecoder().decode(await checkedFile('SHA256SUMS'));
   const lines = text.trim().split(/\r?\n/);
   for (const [board, model] of [['x3-x4', 'X3'], ['x4pro', 'X4 Pro']]) {
-    const name = `crosspoint-${version}-${board}.bin`;
+    const name = imageName(release.tag_name, board);
     const data = await checkedFile(name);
     const hash = await sha256(data);
     if (lines.filter(line => line === `${hash}  ${name}`).length !== 1) {

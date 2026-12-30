@@ -7,6 +7,7 @@ export const models = {
 };
 
 export function parseTag(tag) {
+  if (/^\d+\.\d+\.\d+-(?:0|[1-9]\d*)$/.test(tag)) return ['cl', 'dg', 'gc'];
   const match = /^v\d+\.\d+\.\d+((?:-[a-z]{2,3})+)\.[1-9]\d*$/.exec(tag);
   if (!match) return null;
   const codes = match[1].slice(1).split('-');
